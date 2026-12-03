@@ -111,6 +111,7 @@ $('declinaison').value = declinaison();
 $('declinaison').addEventListener('change', (e) => localStorage.setItem('declinaison', e.target.value));
 
 async function ouvrirCarteEnregistree(meta) {
+  demanderBoussole(); // avant tout « await » : doit rester dans le geste de l'utilisateur
   const f = await lireFichier(meta.id);
   history.pushState({ carte: meta.id }, '');
   await ouvrirCarte(f.octets, meta.nom);
@@ -171,7 +172,7 @@ function fermerCarte() {
   if (idSuivi !== null) navigator.geolocation.clearWatch(idSuivi);
   clearInterval(simulation);
   idSuivi = null;
-  window.removeEventListener('deviceorientationabsolute', surOrientation);
+  window.removeEventListener(EVT_BOUSSOLE, surOrientation);
   if (verrouEcran) verrouEcran.release().catch(() => {});
   verrouEcran = null;
   if (carte) carte.remove();
@@ -217,7 +218,7 @@ function demarrerPosition() {
       lat: p.coords.latitude, lon: p.coords.longitude, precision: p.coords.accuracy,
       cap: p.coords.speed > 1 && Number.isFinite(p.coords.heading) ? p.coords.heading : null,
     }),
-    (e) => etat(e.code === 1 ? 'Localisation refusée : autorisez-la dans Chrome' : 'Signal GPS indisponible', 'erreur'),
+    (e) => etat(e.code === 1 ? 'Localisation refusée : autorisez-la dans les réglages du navigateur' : 'Signal GPS indisponible', 'erreur'),
     { enableHighAccuracy: true, maximumAge: 2000, timeout: 30000 },
   );
 }
@@ -253,15 +254,32 @@ const formatDistance = (m) => (m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',
 
 /* ---------------- Boussole ---------------- */
 
+// Android (Chrome) : « deviceorientationabsolute », alpha compté anti-horaire.
+// iPhone (Safari) : « deviceorientation » avec webkitCompassHeading (déjà horaire, nord magnétique).
+const EVT_BOUSSOLE = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+
 function surOrientation(e) {
-  if (e.alpha == null) return;
-  const ecran = (screen.orientation && screen.orientation.angle) || 0;
-  capBoussole = (360 - e.alpha + ecran + declinaison() + 720) % 360;
+  const ecran = (screen.orientation ? screen.orientation.angle : window.orientation) || 0;
+  let cap;
+  if (e.webkitCompassHeading != null && e.webkitCompassHeading >= 0) cap = e.webkitCompassHeading;
+  else if (e.alpha != null && (e.absolute || e.type === 'deviceorientationabsolute')) cap = 360 - e.alpha;
+  else return;
+  capBoussole = (cap + ecran + declinaison() + 720) % 360;
   majFleche();
 }
 
+// iPhone : la boussole doit être autorisée, et la demande doit partir d'un toucher de l'utilisateur.
+let boussoleAutorisee = null;
+function demanderBoussole() {
+  const D = window.DeviceOrientationEvent;
+  if (boussoleAutorisee || !D || typeof D.requestPermission !== 'function') return;
+  boussoleAutorisee = D.requestPermission()
+    .then((r) => r === 'granted')
+    .catch(() => { boussoleAutorisee = null; return false; });
+}
+
 function demarrerBoussole() {
-  window.addEventListener('deviceorientationabsolute', surOrientation);
+  window.addEventListener(EVT_BOUSSOLE, surOrientation);
 }
 
 function majFleche() {
@@ -285,6 +303,36 @@ async function garderEcranAllume() {
   } catch { /* refusé : sans conséquence */ }
 }
 document.addEventListener('visibilitychange', () => { if (carte && !document.hidden) garderEcranAllume(); });
+
+/* ---------------- Installation sur l'écran d'accueil ---------------- */
+
+const installee = () =>
+  navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const estIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPad récent
+
+// iPhone : Safari ne propose jamais l'installation, on explique le chemin.
+if (estIOS && !installee() && !localStorage.getItem('installer-masque')) $('installer-ios').hidden = false;
+$('fermer-installer').onclick = () => {
+  $('installer-ios').hidden = true;
+  localStorage.setItem('installer-masque', '1');
+};
+
+// Android (Chrome) : bouton qui ouvre la fenêtre d'installation du navigateur.
+let demandeInstallation = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  demandeInstallation = e;
+  $('installer-android').hidden = false;
+});
+$('installer-android').onclick = async () => {
+  if (!demandeInstallation) return;
+  demandeInstallation.prompt();
+  await demandeInstallation.userChoice;
+  demandeInstallation = null;
+  $('installer-android').hidden = true;
+};
+window.addEventListener('appinstalled', () => { $('installer-android').hidden = true; });
 
 /* ---------------- Démarrage ---------------- */
 

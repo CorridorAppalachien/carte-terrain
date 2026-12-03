@@ -20,6 +20,21 @@ main { flex: 1; padding: 16px; max-width: 640px; width: 100%; margin: 0 auto; }
   background: var(--vert-fonce); color: #fff; font-weight: 600; font-size: 1.05rem;
 }
 .bouton-principal:active { background: var(--vert); }
+.installer {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px;
+  background: #fff; border-left: 4px solid var(--vert); border-radius: 8px;
+  padding: 10px 6px 10px 12px; box-shadow: 0 1px 3px #0002; font-size: .95rem;
+}
+.installer p { margin: 0; flex: 1; line-height: 1.45; }
+.icone-partager svg {
+  width: 20px; height: 20px; vertical-align: -4px;
+  fill: none; stroke: #1a73e8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.fermer { border: 0; background: none; color: var(--gris); padding: 2px 8px; font-size: 1rem; }
+.bouton-installer {
+  display: block; width: 100%; margin-bottom: 12px; padding: 12px; border-radius: 10px;
+  border: 2px solid var(--vert-fonce); background: #fff; color: var(--vert-fonce); font-weight: 600;
+}
 .message { background: #fff4d6; border-radius: 8px; padding: 10px; font-size: .95rem; }
 .liste { list-style: none; padding: 0; margin: 16px 0; }
 .liste li { display: flex; background: #fff; border-radius: 10px; margin-bottom: 8px; box-shadow: 0 1px 3px #0002; overflow: hidden; }

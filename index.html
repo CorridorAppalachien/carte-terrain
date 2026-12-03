@@ -7,6 +7,12 @@
   <title>Cartes terrain – Corridor appalachien</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icones/icone-192.png">
+  <!-- iPhone : écran d'accueil -->
+  <link rel="apple-touch-icon" href="icones/icone-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cartes terrain">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="lib/leaflet.css">
   <link rel="stylesheet" href="style.css">
   <script src="lib/pdf-lib.min.js"></script>
@@ -21,6 +27,15 @@
       <h1>Cartes terrain</h1>
     </header>
     <main>
+      <div id="installer-ios" class="installer" hidden>
+        <p>
+          <strong>Installez l’application</strong> pour l’utiliser hors ligne et garder vos cartes :
+          touchez <span class="icone-partager" aria-label="Partager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H5v11h14V10h-3"/></svg></span>
+          puis <strong>« Sur l’écran d’accueil »</strong>.
+        </p>
+        <button id="fermer-installer" class="fermer" aria-label="Masquer ce message">✕</button>
+      </div>
+      <button id="installer-android" class="bouton-installer" hidden>Installer l’application</button>
       <label class="bouton-principal">
         Ajouter une carte PDF
         <input type="file" id="fichier" accept="application/pdf,.pdf" multiple hidden>

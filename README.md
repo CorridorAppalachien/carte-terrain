@@ -5,7 +5,7 @@ Application web pour **naviguer sur une propriété** avec une carte PDF géoré
 
 - Les cartes sont ajoutées à partir des fichiers du téléphone et **restent dans le téléphone**.
   Rien n’est envoyé, rien n’est enregistré (pas de points, pas de traces).
-- Cible : Chrome sur Android.
+- Cible : Chrome sur Android, Safari sur iPhone (iOS 17.4 ou plus récent).
 
 ## Mise en ligne sur GitHub Pages
 
@@ -17,10 +17,17 @@ Application web pour **naviguer sur une propriété** avec une carte PDF géoré
 
 ## Installation sur le téléphone
 
-1. Ouvrir l’adresse dans **Chrome**, menu ⋮ → *Ajouter à l’écran d’accueil* (ou *Installer l’application*).
-2. Ouvrir l’application une fois avec du réseau : elle est ensuite gardée pour le hors-ligne.
-3. *Ajouter une carte PDF* → choisir le PDF (Téléchargements, Drive, etc.).
-4. À la première ouverture d’une carte, autoriser la localisation.
+**Android** : ouvrir l’adresse dans **Chrome**, menu ⋮ → *Ajouter à l’écran d’accueil* (ou *Installer l’application*).
+
+**iPhone** : ouvrir l’adresse dans **Safari**, bouton Partager → *Sur l’écran d’accueil*.
+Utiliser l’application à partir de l’icône (pas dans Safari) : Safari efface les cartes
+d’un site non visité depuis 7 jours, mais pas celles d’une application de l’écran d’accueil.
+
+Ensuite :
+1. Ouvrir l’application une fois avec du réseau : elle est ensuite gardée pour le hors-ligne.
+2. *Ajouter une carte PDF* → choisir le PDF (Téléchargements, Fichiers, Drive, etc.).
+3. À la première ouverture d’une carte, autoriser la localisation
+   (et, sur iPhone, l’accès « mouvement et orientation » pour la boussole).
 
 ## Utilisation
 

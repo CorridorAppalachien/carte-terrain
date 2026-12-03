@@ -1,6 +1,6 @@
 // Garde l'application dans le téléphone pour l'utiliser hors ligne.
 // Réseau d'abord (versions à jour quand il y a du signal), sinon la copie gardée.
-const CACHE = 'carte-terrain-v1';
+const CACHE = 'carte-terrain-v4';
 const FICHIERS = [
   './', 'index.html', 'style.css', 'app.js', 'geo.js', 'manifest.webmanifest',
   'icones/logo.png', 'icones/icone-192.png', 'icones/icone-512.png',
@@ -15,7 +15,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Seulement nos anciennes versions : la version d'essai partage le même espace de caches.
+      .then((cles) => Promise.all(cles.filter((k) => k.startsWith('carte-terrain-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
